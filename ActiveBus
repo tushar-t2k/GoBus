@@ -1,0 +1,61 @@
+{
+  "name": "ActiveBus",
+  "type": "object",
+  "properties": {
+    "route_id": {
+      "type": "string",
+      "description": "ID of the bus route being served"
+    },
+    "driver_id": {
+      "type": "string",
+      "description": "ID of the driver operating this bus"
+    },
+    "current_latitude": {
+      "type": "number",
+      "description": "Current GPS latitude of the bus"
+    },
+    "current_longitude": {
+      "type": "number",
+      "description": "Current GPS longitude of the bus"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "stopped",
+        "emergency",
+        "offline"
+      ],
+      "default": "active",
+      "description": "Current operational status"
+    },
+    "next_stop": {
+      "type": "string",
+      "description": "Next scheduled bus stop"
+    },
+    "estimated_arrival": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Estimated arrival time at next stop"
+    },
+    "speed": {
+      "type": "number",
+      "description": "Current speed in km/h"
+    },
+    "passenger_count": {
+      "type": "number",
+      "description": "Estimated number of passengers on board"
+    },
+    "last_location_update": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When location was last updated"
+    }
+  },
+  "required": [
+    "route_id",
+    "driver_id",
+    "current_latitude",
+    "current_longitude"
+  ]
+}

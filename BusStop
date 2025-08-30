@@ -1,0 +1,47 @@
+{
+  "name": "BusStop",
+  "type": "object",
+  "properties": {
+    "stop_name": {
+      "type": "string",
+      "description": "Name of the bus stop"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "GPS latitude coordinate"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "GPS longitude coordinate"
+    },
+    "address": {
+      "type": "string",
+      "description": "Full address of the bus stop"
+    },
+    "routes_served": {
+      "type": "array",
+      "description": "List of route numbers that serve this stop",
+      "items": {
+        "type": "string"
+      }
+    },
+    "amenities": {
+      "type": "array",
+      "description": "Available amenities at this stop",
+      "items": {
+        "type": "string",
+        "enum": [
+          "shelter",
+          "seating",
+          "lighting",
+          "wheelchair_accessible"
+        ]
+      }
+    }
+  },
+  "required": [
+    "stop_name",
+    "latitude",
+    "longitude"
+  ]
+}

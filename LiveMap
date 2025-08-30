@@ -1,0 +1,427 @@
+import React, { useState, useEffect, useCallback } from "react";
+import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { ActiveBus } from "@/entities/ActiveBus";
+import { BusRoute } from "@/entities/BusRoute";
+import { BusStop } from "@/entities/BusStop";
+import { User } from "@/entities/User";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { 
+    Navigation, 
+    Clock, 
+    Users, 
+    MapPin, 
+    RefreshCw,
+    AlertCircle,
+    Shield
+} from "lucide-react";
+import { format } from "date-fns";
+import "leaflet/dist/leaflet.css";
+
+// Fix for default markers in react-leaflet
+import L from "leaflet";
+
+// Simple fix for marker icons without requiring image imports
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+});
+
+export default function LiveMap() {
+  const [activeBuses, setActiveBuses] = useState([]);
+  const [busRoutes, setBusRoutes] = useState([]);
+  const [busStops, setBusStops] = useState([]);
+  const [selectedBus, setSelectedBus] = useState(null);
+  const [user, setUser] = useState(null);
+  const [lastUpdate, setLastUpdate] = useState(new Date());
+  const [loading, setLoading] = useState(true);
+
+  // Default map center (adjust based on your city)
+  const mapCenter = [26.9124, 75.7873]; // Jaipur coordinates
+  const mapZoom = 12;
+
+  useEffect(() => {
+    loadInitialData();
+    const interval = setInterval(refreshBusData, 10000); // Update every 10 seconds
+    return () => clearInterval(interval);
+  }, []);
+
+  const loadInitialData = async () => {
+    try {
+      const [buses, routes, stops, currentUser] = await Promise.all([
+        ActiveBus.list('-last_location_update'),
+        BusRoute.list(),
+        BusStop.list(),
+        User.me().catch(() => null)
+      ]);
+
+      setActiveBuses(buses);
+      setBusRoutes(routes);
+      setBusStops(stops);
+      setUser(currentUser);
+      setLastUpdate(new Date());
+    } catch (error) {
+      console.error("Error loading data:", error);
+    }
+    setLoading(false);
+  };
+
+  const refreshBusData = async () => {
+    try {
+      const buses = await ActiveBus.filter({ status: 'active' }, '-last_location_update');
+      setActiveBuses(buses);
+      setLastUpdate(new Date());
+    } catch (error) {
+      console.error("Error refreshing bus data:", error);
+    }
+  };
+
+  const getBusIcon = (status) => {
+    const colors = {
+      active: '#10b981',
+      stopped: '#f59e0b',
+      emergency: '#ef4444',
+      offline: '#6b7280'
+    };
+    
+    return L.divIcon({
+      html: `<div style="
+        background: ${colors[status] || colors.active};
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 3px solid white;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+      ">🚌</div>`,
+      className: '',
+      iconSize: [30, 30],
+      iconAnchor: [15, 15]
+    });
+  };
+
+  const getStopIcon = () => {
+    return L.divIcon({
+      html: `<div style="
+        background: #3b82f6;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 2px solid white;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      "></div>`,
+      className: '',
+      iconSize: [12, 12],
+      iconAnchor: [6, 6]
+    });
+  };
+
+  const getRouteForBus = (routeId) => {
+    return busRoutes.find(route => route.id === routeId);
+  };
+
+  if (loading) {
+    return (
+      <div className="h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading live map...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-screen flex flex-col">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 p-4">
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Live Bus Tracking</h1>
+            <p className="text-gray-600 text-sm">
+              {activeBuses.length} buses currently active • Last updated: {format(lastUpdate, 'HH:mm:ss')}
+            </p>
+          </div>
+          <Button
+            onClick={refreshBusData}
+            variant="outline"
+            className="flex items-center gap-2"
+          >
+            <RefreshCw className="w-4 h-4" />
+            Refresh
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex-1 flex">
+        {/* Map */}
+        <div className="flex-1 relative">
+          <MapContainer
+            center={mapCenter}
+            zoom={mapZoom}
+            style={{ height: "100%", width: "100%" }}
+          >
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            />
+            
+            {/* Bus Stops */}
+            {busStops.map((stop) => (
+              <Marker
+                key={stop.id}
+                position={[stop.latitude, stop.longitude]}
+                icon={getStopIcon()}
+              >
+                <Popup>
+                  <div className="p-2">
+                    <h3 className="font-semibold">{stop.stop_name}</h3>
+                    <p className="text-sm text-gray-600 mb-2">{stop.address}</p>
+                    <div className="space-y-1">
+                      <p className="text-xs text-gray-500">Routes:</p>
+                      <div className="flex flex-wrap gap-1">
+                        {stop.routes_served?.map((route) => (
+                          <Badge key={route} variant="secondary" className="text-xs">
+                            {route}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </Popup>
+              </Marker>
+            ))}
+
+            {/* Active Buses */}
+            {activeBuses.map((bus) => (
+              <Marker
+                key={bus.id}
+                position={[bus.current_latitude, bus.current_longitude]}
+                icon={getBusIcon(bus.status)}
+                eventHandlers={{
+                  click: () => setSelectedBus(bus)
+                }}
+              >
+                <Popup>
+                  <BusPopupContent bus={bus} route={getRouteForBus(bus.route_id)} />
+                </Popup>
+              </Marker>
+            ))}
+          </MapContainer>
+
+          {/* Status Legend */}
+          <div className="absolute top-4 right-4 bg-white rounded-lg shadow-lg p-4 z-[1000]">
+            <h3 className="font-semibold mb-3 text-sm">Bus Status</h3>
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-green-500 rounded-full"></div>
+                <span>Active</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-yellow-500 rounded-full"></div>
+                <span>Stopped</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-red-500 rounded-full"></div>
+                <span>Emergency</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-blue-500 rounded-full"></div>
+                <span>Bus Stops</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Side Panel */}
+        {selectedBus && (
+          <BusDetailsPanel 
+            bus={selectedBus} 
+            route={getRouteForBus(selectedBus.route_id)}
+            onClose={() => setSelectedBus(null)}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function BusPopupContent({ bus, route }) {
+  return (
+    <div className="p-2 min-w-[200px]">
+      <div className="flex items-center gap-2 mb-2">
+        <Badge variant="outline" className="font-semibold">
+          Route {route?.route_number}
+        </Badge>
+        <Badge 
+          variant={bus.status === 'active' ? 'default' : 'secondary'}
+          className={`text-xs ${
+            bus.status === 'active' ? 'bg-green-500' : 
+            bus.status === 'stopped' ? 'bg-yellow-500' : 
+            bus.status === 'emergency' ? 'bg-red-500' : 'bg-gray-500'
+          } text-white`}
+        >
+          {bus.status}
+        </Badge>
+      </div>
+      <h3 className="font-semibold text-sm mb-1">{route?.route_name}</h3>
+      <div className="space-y-1 text-xs text-gray-600">
+        <div className="flex items-center gap-1">
+          <Navigation className="w-3 h-3" />
+          <span>Next: {bus.next_stop}</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <Clock className="w-3 h-3" />
+          <span>ETA: {bus.estimated_arrival ? format(new Date(bus.estimated_arrival), 'HH:mm') : 'N/A'}</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <Users className="w-3 h-3" />
+          <span>Speed: {bus.speed || 0} km/h</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BusDetailsPanel({ bus, route, onClose }) {
+  const [driverInfo, setDriverInfo] = useState(null);
+
+  const loadDriverInfo = useCallback(async () => {
+    try {
+      const drivers = await User.filter({ role: 'driver', id: bus.driver_id });
+      setDriverInfo(drivers[0]);
+    } catch (error) {
+      console.error("Error loading driver info:", error);
+    }
+  }, [bus.driver_id]);
+
+  useEffect(() => {
+    loadDriverInfo();
+  }, [bus.driver_id, loadDriverInfo]);
+
+  return (
+    <div className="w-96 bg-white border-l border-gray-200 p-6 overflow-y-auto">
+      <div className="flex justify-between items-start mb-6">
+        <div>
+          <h2 className="text-xl font-bold text-gray-900">Bus Details</h2>
+          <p className="text-gray-600">Route {route?.route_number}</p>
+        </div>
+        <Button variant="ghost" size="sm" onClick={onClose}>
+          ✕
+        </Button>
+      </div>
+
+      <div className="space-y-6">
+        {/* Route Info */}
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Navigation className="w-5 h-5 text-blue-500" />
+              <h3 className="font-semibold">Route Information</h3>
+            </div>
+            <div className="space-y-2 text-sm">
+              <div>
+                <span className="text-gray-500">Route:</span>
+                <span className="ml-2 font-medium">{route?.route_name}</span>
+              </div>
+              <div>
+                <span className="text-gray-500">From:</span>
+                <span className="ml-2">{route?.start_stop}</span>
+              </div>
+              <div>
+                <span className="text-gray-500">To:</span>
+                <span className="ml-2">{route?.end_stop}</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Current Status */}
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <MapPin className="w-5 h-5 text-green-500" />
+              <h3 className="font-semibold">Current Status</h3>
+            </div>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-gray-500 text-sm">Status</span>
+                <Badge 
+                  className={`${
+                    bus.status === 'active' ? 'bg-green-500' : 
+                    bus.status === 'stopped' ? 'bg-yellow-500' : 
+                    bus.status === 'emergency' ? 'bg-red-500' : 'bg-gray-500'
+                  } text-white`}
+                >
+                  {bus.status}
+                </Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-gray-500 text-sm">Next Stop</span>
+                <span className="font-medium text-sm">{bus.next_stop}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-gray-500 text-sm">ETA</span>
+                <span className="font-medium text-sm">
+                  {bus.estimated_arrival ? format(new Date(bus.estimated_arrival), 'HH:mm') : 'N/A'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-gray-500 text-sm">Speed</span>
+                <span className="font-medium text-sm">{bus.speed || 0} km/h</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Driver Information */}
+        {driverInfo && (
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <Shield className="w-5 h-5 text-purple-500" />
+                <h3 className="font-semibold">Driver Information</h3>
+              </div>
+              <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center">
+                  <span className="text-white font-semibold">
+                    {driverInfo.full_name?.charAt(0) || 'D'}
+                  </span>
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium text-gray-900">{driverInfo.full_name}</p>
+                  <p className="text-sm text-gray-600">ID: {driverInfo.driver_id}</p>
+                  <p className="text-xs text-green-600 flex items-center gap-1 mt-1">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    Verified Driver
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Emergency Notice */}
+        {bus.status === 'emergency' && (
+          <Card className="border-red-200 bg-red-50">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2 text-red-700">
+                <AlertCircle className="w-5 h-5" />
+                <h3 className="font-semibold">Emergency Status</h3>
+              </div>
+              <p className="text-sm text-red-600 mt-2">
+                This bus has reported an emergency situation. Passengers should seek alternative transportation.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}
