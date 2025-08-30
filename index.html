@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BusTracker Pro - Real-Time Transit Made Simple</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: #1a1a1a;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4338ca;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo::before {
+            content: "🚌";
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #374151;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #4338ca;
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, #4338ca, #7c3aed);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(67, 56, 202, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 56, 202, 0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><radialGradient id="a" cx="50%" cy="50%"><stop offset="0%" stop-color="%23ffffff" stop-opacity="0.1"/><stop offset="100%" stop-color="%23ffffff" stop-opacity="0"/></radialGradient></defs><circle cx="200" cy="200" r="100" fill="url(%23a)"/><circle cx="800" cy="300" r="150" fill="url(%23a)"/><circle cx="400" cy="700" r="120" fill="url(%23a)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-text h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .hero-text p {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #4338ca;
+            padding: 15px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .phone-mockup {
+            width: 300px;
+            height: 600px;
+            background: linear-gradient(135deg, #1f2937, #374151);
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-interface {
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(45deg, #e5f3ff, #b3d9ff);
+            border-radius: 10px;
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .bus-icon {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #4338ca;
+            border-radius: 50%;
+            top: 40%;
+            left: 30%;
+            animation: moveBus 3s ease-in-out infinite;
+        }
+
+        .bus-icon::after {
+            content: "🚌";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 16px;
+        }
+
+        @keyframes moveBus {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(50px, -20px); }
+        }
+
+        .route-info {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #4338ca;
+        }
+
+        .route-info h4 {
+            color: #4338ca;
+            margin-bottom: 5px;
+        }
+
+        .route-info p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        /* Live Demo Section */
+        .live-demo {
+            padding: 100px 0;
+            background: white;
+        }
+
+        .demo-container {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .demo-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .demo-header h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+
+        .demo-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .demo-tab {
+            padding: 12px 24px;
+            border-radius: 25px;
+            background: #e5e7eb;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-weight: 600;
+        }
+
+        .demo-tab.active {
+            background: #4338ca;
+            color: white;
+        }
+
+        .demo-content {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            min-height: 400px;
+        }
+
+        .bus-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .bus-item {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 15px;
+            border-left: 4px solid #4338ca;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .bus-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .bus-icon-demo {
+            font-size: 2rem;
+            margin-right: 1rem;
+        }
+
+        .bus-details {
+            flex: 1;
+        }
+
+        .bus-route {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .bus-destination {
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .bus-eta {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #10b981;
+        }
+
+        .bus-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-ontime {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .status-delayed {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* API Integration Section */
+        .api-section {
+            padding: 100px 0;
+            background: #1f2937;
+            color: white;
+        }
+
+        .api-content {
+            text-align: center;
+        }
+
+        .api-content h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+        }
+
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .api-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .api-card h3 {
+            color: #60a5fa;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .api-endpoint {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            margin: 1rem 0;
+            border-left: 3px solid #60a5fa;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 100px 0;
+            background: white;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 3rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 3rem;
+            margin-top: 4rem;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            padding: 2.5rem;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(67, 56, 202, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .feature-card:hover::before {
+            left: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        /* User Types Section */
+        .user-types {
+            padding: 100px 0;
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+        }
+
+        .user-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin-top: 4rem;
+        }
+
+        .user-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .user-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .user-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4338ca;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-features {
+            list-style: none;
+        }
+
+        .user-features li {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-features li:last-child {
+            border-bottom: none;
+        }
+
+        .user-features li::before {
+            content: "✓";
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        /* Problems Section */
+        .problems {
+            padding: 100px 0;
+            background: #1f2937;
+            color: white;
+        }
+
+        .problems h2 {
+            color: white;
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .problems-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .problem-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .problem-card h4 {
+            color: #f87171;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .problem-card h4::before {
+            content: "⚠️";
+        }
+
+        /* Download Overlay Styles */
+        .download-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .download-modal {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        .driver-portal-modal {
+            max-width: 600px;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: #6b7280;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        .download-content {
+            text-align: center;
+        }
+
+        .download-content h2 {
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        .download-content p {
+            color: #6b7280;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, #e5f3ff, #b3d9ff);
+            border-radius: 15px;
+            margin: 2rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #4338ca;
+            border: 2px dashed #4338ca;
+        }
+
+        .download-links {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .store-button {
+            background: #1f2937;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .store-button:hover {
+            background: #374151;
+            transform: translateY(-2px);
+        }
+
+        .store-button.ios {
+            background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+        }
+
+        .store-button.android {
+            background: linear-gradient(135deg, #059669, #10b981);
+        }
+
+        /* Driver Portal Styles */
+        .driver-login {
+            text-align: center;
+        }
+
+        .driver-login h2 {
+            color: #1f2937;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .login-form {
+            text-align: left;
+            margin-top: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4338ca;
+            box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #4338ca, #7c3aed);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 56, 202, 0.3);
+        }
+
+        .security-note {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 10px;
+            border-left: 4px solid #10b981;
+        }
+
+        .security-note p {
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+            color: #374151;
+        }
+
+        .features-list {
+            list-style: none;
+            margin: 1.5rem 0;
+        }
+
+        .features-list li {
+            padding: 0.5rem 0;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .features-list li::before {
+            content: "✓";
+            color: #10b981;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* Final CTA */
+        .final-cta {
+            padding: 100px 0;
+            background: linear-gradient(135deg, #4338ca, #7c3aed);
+            text-align: center;
+            color: white;
+        }
+
+        .final-cta h2 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .final-cta p {
+            font-size: 1.3rem;
+            margin-bottom: 3rem;
+            opacity: 0.9;
+        }
+
+        .app-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .app-button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 15px;
+            text-decoration: none;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        footer {
+            background: #111827;
+            color: #9ca3af;
+            padding: 3rem 0;
+            text-align: center;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-text h1 {
+                font-size: 2.5rem;
+            }
+
+            .user-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .final-cta h2 {
+                font-size: 2rem;
+            }
+
+            .app-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .demo-tabs {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Enhanced Visual Effects */
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(67, 56, 202, 0.3);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #4338ca, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Real-time status indicators */
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-online {
+            background: #10b981;
+        }
+
+        .status-delayed {
+            background: #f59e0b;
+        }
+
+        .status-offline {
+            background: #ef4444;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Additional animations */
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes busMove {
+            0%, 100% { transform: translateX(-20px); }
+            50% { transform: translateX(20px); }
+        }
+        
+        .demo-panel {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav class="container">
+            <div class="logo">BusTracker Pro</div>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#demo">Live Demo</a></li>
+                <li><a href="#users">For Users</a></li>
+                <li><a href="#api">API</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <a href="#download" class="cta-button">Get Started</a>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text fade-in">
+                    <h1>Never Miss Your Bus <span class="gradient-text">Again</span></h1>
+                    <p>Revolutionary GPS-based tracking with real-time ETAs, secure driver profiles, and intuitive route planning. Built for students, commuters, and drivers who deserve better than unreliable transit apps.</p>
+                    <div class="hero-buttons">
+                        <a href="#demo" class="btn-primary">Try Live Demo</a>
+                        <a href="#download" class="btn-secondary">Download App</a>
+                    </div>
+                </div>
+                <div class="hero-visual floating">
+                    <div class="phone-mockup glow-effect">
+                        <div class="phone-screen">
+                            <div class="map-interface">
+                                <div class="bus-icon"></div>
+                            </div>
+                            <div class="route-info">
+                                <h4>Route 45A</h4>
+                                <p><span class="status-indicator status-online"></span>Arriving in 3 mins</p>
+                                <p>📍 Central Mall Stop</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Demo Section -->
+    <section class="live-demo" id="demo">
+        <div class="container">
+            <div class="demo-container">
+                <div class="demo-header">
+                    <h2>Try Our <span class="gradient-text">Live Demo</span></h2>
+                    <p style="font-size: 1.2rem; color: #6b7280;">Experience real-time bus tracking in action</p>
+                </div>
+                
+                <div class="demo-tabs">
+                    <button class="demo-tab active" onclick="switchDemoTab('buses')">Live Buses</button>
+                    <button class="demo-tab" onclick="switchDemoTab('stops')">Bus Stops</button>
+                    <button class="demo-tab" onclick="switchDemoTab('routes')">Route Finder</button>
+                </div>
+
+                <div class="demo-content">
+                    <div id="buses-demo" class="demo-panel active">
+                        <div class="bus-list">
+                            <div class="bus-item" onclick="showBusDetails('45A')">
+                                <span class="bus-icon-demo">🚌</span>
+                                <div class="bus-details">
+                                    <div class="bus-route">Route 45A</div>
+                                    <div class="bus-destination">→ Central Mall</div>
+                                    <div class="bus-eta">ETA: 3 minutes</div>
+                                </div>
+                                <div class="bus-status status-ontime">On Time</div>
+                            </div>
+                            <div class="bus-item" onclick="showBusDetails('23B')">
+                                <span class="bus-icon-demo">🚌</span>
+                                <div class="bus-details">
+                                    <div class="bus-route">Route 23B</div>
+                                    <div class="bus-destination">→ Airport Terminal</div>
+                                    <div class="bus-eta">ETA: 8 minutes</div>
+                                </div>
+                                <div class="bus-status status-delayed">Delayed 5m</div>
+                            </div>
+                            <div class="bus-item" onclick="showBusDetails('67C')">
+                                <span class="bus-icon-demo">🚌</span>
+                                <div class="bus-details">
+                                    <div class="bus-route">Route 67C</div>
+                                    <div class="bus-destination">→ Railway Station</div>
+                                    <div class="bus-eta">ETA: 12 minutes</div>
+                                </div>
+                                <div class="bus-status status-ontime">On Time</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="stops-demo" class="demo-panel" style="display: none;">
+                        <div style="text-align: center; padding: 3rem;">
+                            <h3 style="color: #1f2937; margin-bottom: 1rem;">Nearby Bus Stops</h3>
+                            <p style="color: #6b7280; margin-bottom: 2rem;">Find stops near your location with active routes</p>
+                            <div style="display: grid; gap: 1rem; max-width: 400px; margin: 0 auto;">
+                                <div style="padding: 1rem; background: #f8fafc; border-radius: 10px; text-align: left;">
+                                    <strong>🚏 University Gate</strong><br>
+                                    <small style="color: #6b7280;">150m away • Routes: 45A, 12D</small>
+                                </div>
+                                <div style="padding: 1rem; background: #f8fafc; border-radius: 10px; text-align: left;">
+                                    <strong>🚏 City Hospital</strong><br>
+                                    <small style="color: #6b7280;">320m away • Routes: 45A, 23B</small>
+                                </div>
+                                <div style="padding: 1rem; background: #f8fafc; border-radius: 10px; text-align: left;">
+                                    <strong>🚏 Central Mall</strong><br>
+                                    <small style="color: #6b7280;">580m away • Routes: 45A, 67C</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="routes-demo" class="demo-panel" style="display: none;">
+                        <div style="text-align: center; padding: 3rem;">
+                            <h3 style="color: #1f2937; margin-bottom: 1rem;">Smart Route Planning</h3>
+                            <p style="color: #6b7280; margin-bottom: 2rem;">Find the best routes from your location to any destination</p>
+                            <div style="display: grid; gap: 1rem; max-width: 500px; margin: 0 auto;">
+                                <div style="padding: 1.5rem; background: #f8fafc; border-radius: 15px; text-align: left; border-left: 4px solid #4338ca;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                        <strong style="color: #4338ca;">Route 45A (Direct)</strong>
+                                        <span style="color: #10b981; font-weight: 600;">₹15 • 22 mins</span>
+                                    </div>
+                                    <small style="color: #6b7280;">University Gate → Central Mall<br>No transfers required</small>
+                                </div>
+                                <div style="padding: 1.5rem; background: #f8fafc; border-radius: 15px; text-align: left; border-left: 4px solid #f59e0b;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                        <strong style="color: #f59e0b;">Route 23B + 67C</strong>
+                                        <span style="color: #10b981; font-weight: 600;">₹20 • 35 mins</span>
+                                    </div>
+                                    <small style="color: #6b7280;">City Hospital → Railway Station → Central Mall<br>1 transfer at Railway Station</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title">Why Choose <span class="gradient-text">BusTracker Pro?</span></h2>
+            <div class="features-grid">
+                <div class="feature-card fade-in">
+                    <span class="feature-icon">📍</span>
+                    <h3>Real-Time GPS Tracking</h3>
+                    <p>Live bus locations with 99% accuracy. No more guessing games or endless waiting at stops. Our advanced GPS integration ensures you always know exactly where your bus is.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <span class="feature-icon">⏰</span>
+                    <h3>Accurate ETAs</h3>
+                    <p>Smart algorithms that account for traffic, weather, and historical data to provide the most reliable arrival predictions. Plan your journey with confidence.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <span class="feature-icon">🗺️</span>
+                    <h3>Intelligent Route Planning</h3>
+                    <p>Find the fastest routes, discover nearby stops, and get step-by-step directions. Our route finder makes public transit as easy as calling a ride.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <span class="feature-icon">🔒</span>
+                    <h3>Enhanced Security</h3>
+                    <p>Verified driver profiles with photos and credentials visible to passengers. Travel with peace of mind knowing who's driving your bus.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <span class="feature-icon">🔔</span>
+                    <h3>Smart Notifications</h3>
+                    <p>Personalized alerts for your regular routes, service disruptions, and arrival reminders. Stay informed without checking the app constantly.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <span class="feature-icon">💾</span>
+                    <h3>Offline Ready</h3>
+                    <p>Access your saved routes and stops even without internet. Essential information is always available when you need it most.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- API Integration Section -->
+    <section class="api-section" id="api">
+        <div class="container">
+            <div class="api-content">
+                <h2>Developer <span style="color: #60a5fa;">API Integration</span></h2>
+                <p style="font-size: 1.2rem; margin-bottom: 3rem; opacity: 0.9;">
+                    Seamless integration between mobile app and web platform
+                </p>
+                
+                <div class="api-grid">
+                    <div class="api-card">
+                        <h3>🚌 Bus Tracking API</h3>
+                        <div class="api-endpoint">
+                            GET /api/v1/buses/live<br>
+                            POST /api/v1/driver/location
+                        </div>
+                        <p>Real-time bus locations, ETAs, and route status updates synchronized between web and mobile platforms.</p>
+                    </div>
+                    
+                    <div class="api-card">
+                        <h3>🔐 Authentication API</h3>
+                        <div class="api-endpoint">
+                            POST /api/v1/auth/login<br>
+                            POST /api/v1/auth/driver/verify
+                        </div>
+                        <p>Secure authentication for both passengers and drivers with role-based access control.</p>
+                    </div>
+                    
+                    <div class="api-card">
+                        <h3>📍 Route Planning API</h3>
+                        <div class="api-endpoint">
+                            GET /api/v1/routes/find<br>
+                            GET /api/v1/stops/nearby
+                        </div>
+                        <p>Intelligent route suggestions and nearby stop discovery with real-time availability data.</p>
+                    </div>
+                    
+                    <div class="api-card">
+                        <h3>🔔 Notifications API</h3>
+                        <div class="api-endpoint">
+                            POST /api/v1/notifications/subscribe<br>
+                            POST /api/v1/alerts/emergency
+                        </div>
+                        <p>Push notifications for arrival alerts, service disruptions, and emergency situations.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- User Types Section -->
+    <section class="user-types" id="users">
+        <div class="container">
+            <h2 class="section-title">Built for <span class="gradient-text">Everyone</span></h2>
+            <div class="user-grid">
+                <div class="user-card fade-in">
+                    <h3>👥 For Passengers</h3>
+                    <p style="margin-bottom: 2rem; color: #6b7280;">Whether you're a student rushing to class or a professional heading to work, we've got you covered.</p>
+                    <ul class="user-features">
+                        <li>Live bus tracking on interactive maps</li>
+                        <li>Precise arrival time predictions</li>
+                        <li>Save favorite routes and stops</li>
+                        <li>Nearby stop finder with walking directions</li>
+                        <li>Service alerts and notifications</li>
+                        <li>Verify driver identity for safety</li>
+                        <li>Route planning with multiple options</li>
+                        <li>Crowd-sourced delay reporting</li>
+                    </ul>
+                </div>
+                <div class="user-card fade-in">
+                    <h3>🚌 For Drivers</h3>
+                    <p style="margin-bottom: 2rem; color: #6b7280;">A secure, professional platform that makes your job easier while building passenger trust.</p>
+                    <ul class="user-features">
+                        <li>Secure login with multi-factor authentication</li>
+                        <li>Professional driver profile management</li>
+                        <li>One-tap route status updates</li>
+                        <li>Emergency alert system</li>
+                        <li>Passenger communication tools</li>
+                        <li>Route optimization suggestions</li>
+                        <li>Performance analytics dashboard</li>
+                        <li>Direct communication with dispatch</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problems We Solve -->
+    <section class="problems">
+        <div class="container">
+            <h2 class="section-title">Problems We <span style="color: #f87171;">Solve</span></h2>
+            <p style="text-align: center; font-size: 1.2rem; margin-bottom: 3rem; opacity: 0.9;">
+                Tired of unreliable transit apps? We've identified and fixed the major issues plaguing existing solutions like JCTSL.
+            </p>
+            <div class="problems-grid">
+                <div class="problem-card">
+                    <h4>Inaccurate Location Data</h4>
+                    <p>Our solution: Advanced GPS algorithms with real-time data validation and faster polling intervals for precise location tracking.</p>
+                </div>
+                <div class="problem-card">
+                    <h4>Confusing User Interface</h4>
+                    <p>Our solution: Clean, intuitive design tested with real users. Simple navigation that works for all age groups and tech comfort levels.</p>
+                </div>
+                <div class="problem-card">
+                    <h4>Security Concerns</h4>
+                    <p>Our solution: Verified driver profiles with photos and credentials. Passengers can see who's driving their bus for enhanced safety.</p>
+                </div>
+                <div class="problem-card">
+                    <h4>Unreliable ETAs</h4>
+                    <p>Our solution: Machine learning algorithms that factor in traffic patterns, weather, and historical data for accurate predictions.</p>
+                </div>
+                <div class="problem-card">
+                    <h4>Poor Driver Integration</h4>
+                    <p>Our solution: Dedicated driver portal with secure login, easy status updates, and emergency communication features.</p>
+                </div>
+                <div class="problem-card">
+                    <h4>Limited Offline Access</h4>
+                    <p>Our solution: Essential route and stop information cached locally, ensuring access even when connectivity is poor.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta" id="download">
+        <div class="container">
+            <h2>Ready to Transform Your Commute?</h2>
+            <p>Join thousands of satisfied users who've already made the switch to reliable, secure bus tracking.</p>
+            <div class="app-buttons">
+                <a href="#ios-download" class="app-button" onclick="showDownloadPage('ios')">
+                    📱 Download for iOS
+                </a>
+                <a href="#android-download" class="app-button" onclick="showDownloadPage('android')">
+                    🤖 Download for Android
+                </a>
+                <a href="#driver-portal" class="app-button" onclick="showDriverPortal()">
+                    🚌 Driver Portal Login
+                </a>
+                <a href="#web-demo" class="app-button" onclick="openWebDemo()">
+                    🌐 Try Web Version
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 BusTracker Pro. Revolutionizing public transportation, one route at a time.</p>
+            <p style="margin-top: 1rem; opacity: 0.7;">Built with ❤️ for students and commuters everywhere</p>
+            <div style="margin-top: 2rem; display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+                <a href="#" style="color: #9ca3af; text-decoration: none;">Privacy Policy</a>
+                <a href="#" style="color: #9ca3af; text-decoration: none;">Terms of Service</a>
+                <a href="#" style="color: #9ca3af; text-decoration: none;">Support</a>
+                <a href="#" style="color: #9ca3af; text-decoration: none;">API Documentation</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Download Pages (Hidden by default) -->
+    <div id="download-overlay" class="download-overlay">
+        <div class="download-modal">
+            <button class="close-btn" onclick="closeDownloadPage()">&times;</button>
+            <div id="download-content"></div>
+        </div>
+    </div>
+
+    <!-- Driver Portal (Hidden by default) -->
+    <div id="driver-overlay" class="download-overlay">
+        <div class="download-modal driver-portal-modal">
+            <button class="close-btn" onclick="closeDriverPortal()">&times;</button>
+            <div id="driver-content">
+                <div class="driver-login">
+                    <h2>🚌 Driver Portal Login</h2>
+                    <p style="margin-bottom: 2rem; color: #6b7280;">Secure access for authorized bus drivers</p>
+                    <form class="login-form">
+                        <div class="form-group">
+                            <label for="driver-id">Driver ID</label>
+                            <input type="text" id="driver-id" placeholder="Enter your driver ID" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" placeholder="Enter your password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="route-number">Route Number</label>
+                            <select id="route-number" required>
+                                <option value="">Select your route</option>
+                                <option value="45A">Route 45A - Central Mall</option>
+                                <option value="23B">Route 23B - University Campus</option>
+                                <option value="67C">Route 67C - Airport Express</option>
+                                <option value="12D">Route 12D - Shopping District</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="login-btn" onclick="handleDriverLogin(event)">
+                            🔒 Secure Login
+                        </button>
+                    </form>
+                    <div class="security-note">
+                        <p>🔐 Your login is secured with bank-level encryption</p>
+                        <p>📞 Need help? Contact dispatch: <strong>+91-XXX-XXX-XXXX</strong></p>
+                        <p>📱 Download the mobile app for enhanced driver features</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Web Demo Modal -->
+    <div id="web-demo-overlay" class="download-overlay">
+        <div class="download-modal" style="max-width: 800px;">
+            <button class="close-btn" onclick="closeWebDemo()">&times;</button>
+            <div id="web-demo-content">
+                <div style="text-align: center; padding: 2rem;">
+                    <h2>🌐 Web Platform Demo</h2>
+                    <p style="margin-bottom: 2rem; color: #6b7280;">Experience BusTracker Pro directly in your browser</p>
+                    
+                    <div style="background: #f8fafc; border-radius: 15px; padding: 2rem; margin-bottom: 2rem;">
+                        <h3 style="color: #4338ca; margin-bottom: 1rem;">Live Bus Tracking</h3>
+                        <div style="background: white; height: 300px; border-radius: 10px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: 20px; left: 20px; background: rgba(67, 56, 202, 0.1); padding: 10px; border-radius: 8px;">
+                                <strong style="color: #4338ca;">Route 45A</strong> - ETA: 3 mins
+                            </div>
+                            <div style="font-size: 4rem; animation: busMove 2s ease-in-out infinite;">🚌</div>
+                            <div style="position: absolute; bottom: 20px; right: 20px; background: rgba(16, 185, 129, 0.1); padding: 10px; border-radius: 8px;">
+                                <span style="color: #10b981;">●</span> Driver: Rajesh Kumar
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                        <div style="background: #e0f2fe; padding: 1.5rem; border-radius: 10px;">
+                            <h4 style="color: #0369a1; margin-bottom: 0.5rem;">Total Active Buses</h4>
+                            <div style="font-size: 2rem; font-weight: bold; color: #0369a1;">23</div>
+                        </div>
+                        <div style="background: #f0fdf4; padding: 1.5rem; border-radius: 10px;">
+                            <h4 style="color: #15803d; margin-bottom: 0.5rem;">On-Time Performance</h4>
+                            <div style="font-size: 2rem; font-weight: bold; color: #15803d;">94%</div>
+                        </div>
+                    </div>
+
+                    <button style="background: #4338ca; color: white; padding: 15px 30px; border: none; border-radius: 25px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;" 
+                            onclick="launchFullDemo()"
+                            onmouseover="this.style.transform='translateY(-2px)'"
+                            onmouseout="this.style.transform='translateY(0)'">
+                        🚀 Launch Full Web Demo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for demo data
+        let currentDemoTab = 'buses';
+        let demoData = {
+            buses: [
+                { id: '45A', route: 'Route 45A', destination: 'Central Mall', eta: 3, status: 'ontime', driver: 'Rajesh Kumar' },
+                { id: '23B', route: 'Route 23B', destination: 'Airport Terminal', eta: 8, status: 'delayed', driver: 'Priya Sharma' },
+                { id: '67C', route: 'Route 67C', destination: 'Railway Station', eta: 12, status: 'ontime', driver: 'Amit Singh' }
+            ]
+        };
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 100) {
+                header.style.background = 'rgba(255, 255, 255, 0.98)';
+                header.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.1)';
+            } else {
+                header.style.background = 'rgba(255, 255, 255, 0.95)';
+                header.style.boxShadow = 'none';
+            }
+        });
+
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationDelay = `${Math.random() * 0.5}s`;
+                    entry.target.classList.add('fade-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all feature cards and user cards
+        document.querySelectorAll('.feature-card, .user-card').forEach(card => {
+            observer.observe(card);
+        });
+
+        // Demo tab switching
+        function switchDemoTab(tab) {
+            currentDemoTab = tab;
+            
+            // Update tab buttons
+            document.querySelectorAll('.demo-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Hide all panels
+            document.querySelectorAll('.demo-panel').forEach(panel => {
+                panel.style.display = 'none';
+            });
+            
+            // Show selected panel
+            const panel = document.getElementById(tab + '-demo');
+            if (panel) {
+                panel.style.display = 'block';
+            }
+        }
+
+        // Bus details modal
+        function showBusDetails(routeId) {
+            const bus = demoData.buses.find(b => b.id === routeId);
+            if (bus) {
+                alert(`🚌 ${bus.route}\n\n📍 Current: En route to ${bus.destination}\n⏰ ETA: ${bus.eta} minutes\n👨‍✈️ Driver: ${bus.driver}\n📊 Status: ${bus.status === 'ontime' ? 'On Time' : 'Delayed'}\n\n🔗 Download the mobile app for detailed tracking!`);
+            }
+        }
+
+        // Download page functions
+        function showDownloadPage(platform) {
+            const overlay = document.getElementById('download-overlay');
+            const content = document.getElementById('download-content');
+            
+            if (platform === 'ios') {
+                content.innerHTML = `
+                    <div class="download-content">
+                        <h2>📱 Download for iOS</h2>
+                        <p>Get BusTracker Pro on your iPhone or iPad and never miss a bus again!</p>
+                        <div class="qr-code">
+                            <div>
+                                <div style="font-size: 1rem; margin-bottom: 10px;">Scan QR Code</div>
+                                <div style="font-size: 2rem;">📱</div>
+                                <div style="font-size: 0.8rem; margin-top: 10px; color: #6b7280;">or use the links below</div>
+                            </div>
+                        </div>
+                        <ul class="features-list">
+                            <li>Real-time GPS tracking with MapKit integration</li>
+                            <li>Push notifications with rich content</li>
+                            <li>Offline route access with Core Data</li>
+                            <li>Face ID / Touch ID security</li>
+                            <li>Apple Watch companion app</li>
+                            <li>Siri Shortcuts for quick access</li>
+                            <li>CarPlay support for safe driving</li>
+                        </ul>
+                        <div class="download-links">
+                            <a href="https://apps.apple.com/app/bustracker-pro" class="store-button ios" target="_blank">
+                                📱 Download from App Store
+                            </a>
+                            <a href="#" class="store-button" onclick="sendDownloadLink('ios')" style="background: #6b7280;">
+                                📧 Send Download Link via SMS
+                            </a>
+                            <a href="#" class="store-button" onclick="scheduleReminder('ios')" style="background: #7c3aed;">
+                                ⏰ Remind Me Later
+                            </a>
+                        </div>
+                        <p style="margin-top: 1.5rem; font-size: 0.9rem; color: #9ca3af;">
+                            Requirements: iOS 14.0 or later • 50MB download • Free with premium features
+                        </p>
+                    </div>
+                `;
+            } else if (platform === 'android') {
+                content.innerHTML = `
+                    <div class="download-content">
+                        <h2>🤖 Download for Android</h2>
+                        <p>Get BusTracker Pro on your Android device and experience seamless bus tracking!</p>
+                        <div class="qr-code">
+                            <div>
+                                <div style="font-size: 1rem; margin-bottom: 10px;">Scan QR Code</div>
+                                <div style="font-size: 2rem;">🤖</div>
+                                <div style="font-size: 0.8rem; margin-top: 10px; color: #6b7280;">or use the links below</div>
+                            </div>
+                        </div>
+                        <ul class="features-list">
+                            <li>Material Design 3 interface</li>
+                            <li>Home screen widgets for quick updates</li>
+                            <li>Google Assistant integration</li>
+                            <li>Adaptive battery optimization</li>
+                            <li>Android Auto support</li>
+                            <li>Edge-to-edge display support</li>
+                            <li>Background location with precise control</li>
+                        </ul>
+                        <div class="download-links">
+                            <a href="https://play.google.com/store/apps/details?id=com.bustracker.pro" class="store-button android" target="_blank">
+                                🤖 Download from Play Store
+                            </a>
+                            <a href="#" class="store-button" onclick="sendDownloadLink('android')" style="background: #6b7280;">
+                                📧 Send Download Link via SMS
+                            </a>
+                            <a href="#" class="store-button" onclick="scheduleReminder('android')" style="background: #7c3aed;">
+                                ⏰ Remind Me Later
+                            </a>
+                        </div>
+                        <p style="margin-top: 1.5rem; font-size: 0.9rem; color: #9ca3af;">
+                            Requirements: Android 8.0 or later • 45MB download • Free with premium features
+                        </p>
+                    </div>
+                `;
+            }
+            
+            overlay.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDownloadPage() {
+            document.getElementById('download-overlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function showDriverPortal() {
+            const overlay = document.getElementById('driver-overlay');
+            overlay.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDriverPortal() {
+            document.getElementById('driver-overlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function openWebDemo() {
+            const overlay = document.getElementById('web-demo-overlay');
+            overlay.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeWebDemo() {
+            document.getElementById('web-demo-overlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function handleDriverLogin(event) {
+            event.preventDefault();
+            const driverId = document.getElementById('driver-id').value;
+            const password = document.getElementById('password').value;
+            const routeNumber = document.getElementById('route-number').value;
+            
+            if (driverId && password && routeNumber) {
+                const loginBtn = event.target;
+                loginBtn.innerHTML = '🔄 Authenticating...';
+                loginBtn.disabled = true;
+                
+                // Simulate API call to mobile app backend
+                setTimeout(() => {
+                    // Mock successful login
+                    const loginSuccess = Math.random() > 0.2; // 80% success rate
+                    
+                    if (loginSuccess) {
+                        alert(`✅ Welcome, Driver ${driverId}!\n\n🚌 Route: ${routeNumber}\n📱 Mobile app sync: Active\n📍 GPS tracking: Enabled\n🔐 Security level: Maximum\n\n💡 Download the mobile app for enhanced features and offline access!`);
+                        closeDriverPortal();
+                        
+                        // Update UI to show driver is online
+                        updateDriverStatus(driverId, routeNumber, 'online');
+                    } else {
+                        alert('❌ Login failed. Please check your credentials and try again.\n\n📞 Need help? Contact dispatch: +91-XXX-XXX-XXXX');
+                    }
+                    
+                    // Reset form
+                    document.querySelector('.login-form').reset();
+                    loginBtn.innerHTML = '🔒 Secure Login';
+                    loginBtn.disabled = false;
+                }, 2000);
+            }
+        }
+
+        function updateDriverStatus(driverId, routeNumber, status) {
+            // Update the demo with live driver status
+            const busItem = document.querySelector(`[onclick="showBusDetails('${routeNumber}')"]`);
+            if (busItem) {
+                const statusElement = busItem.querySelector('.bus-status');
+                if (status === 'online') {
+                    statusElement.textContent = 'Driver Online';
+                    statusElement.className = 'bus-status status-ontime';
+                }
+            }
+        }
+
+        function sendDownloadLink(platform) {
+            const phone = prompt(`📱 Enter your mobile number to receive the ${platform === 'ios' ? 'iOS' : 'Android'} download link:\n\n(Format: +91-XXXXXXXXXX)`);
+            if (phone) {
+                // Validate phone number format
+                const phoneRegex = /^\+91-\d{10}$/;
+                if (phoneRegex.test(phone)) {
+                    alert(`📨 Download link sent to ${phone}!\n\n✅ Check your messages in 1-2 minutes\n🔗 Link includes: App store link, QR code, and quick setup guide\n\n💡 Tip: Save the link for easy sharing with friends!`);
+                } else {
+                    alert('❌ Please enter a valid phone number in format: +91-XXXXXXXXXX');
+                }
+            }
+        }
+
+        function scheduleReminder(platform) {
+            const email = prompt(`📧 Enter your email to get reminded about BusTracker Pro:\n\n(We'll send you updates about new features and launch notifications)`);
+            if (email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (emailRegex.test(email)) {
+                    alert(`✅ Reminder set for ${email}!\n\n📅 You'll receive:\n• Launch notification when app goes live\n• Feature updates and improvements\n• Early access to beta features\n\n🔒 Your email is secure and won't be shared`);
+                } else {
+                    alert('❌ Please enter a valid email address');
+                }
+            }
+        }
+
+        function launchFullDemo() {
+            alert(`🚀 Full Web Demo Coming Soon!\n\n🌟 Features in development:\n• Interactive map with live buses\n• Real-time route planning\n• Driver dashboard simulation\n• Push notification testing\n\n📱 Meanwhile, download our mobile app for the complete experience!\n\n🔗 API: https://api.bustrackerpro.com/docs`);
+        }
+
+        // Add click interactions for demo
+        document.querySelectorAll('.app-button, .btn-primary, .btn-secondary').forEach(button => {
+            button.addEventListener('click', (e) => {
+                if (button.getAttribute('href') === '#' || button.getAttribute('href').startsWith('#')) {
+                    e.preventDefault();
+                    // Create a ripple effect
+                    const ripple = document.createElement('div');
+                    ripple.style.cssText = `
+                        position: absolute;
+                        border-radius: 50%;
+                        background: rgba(255, 255, 255, 0.5);
+                        transform: scale(0);
+                        animation: ripple 0.6s linear;
+                        pointer-events: none;
+                    `;
+                    
+                    const rect = button.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                    ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+                    
+                    button.style.position = 'relative';
+                    button.style.overflow = 'hidden';
+                    button.appendChild(ripple);
+                    
+                    setTimeout(() => ripple.remove(), 600);
+                }
+            });
+        });
+
+        // Update demo data every 10 seconds
+        setInterval(() => {
+            demoData.buses.forEach(bus => {
+                if (bus.eta > 1) {
+                    bus.eta = Math.max(1, bus.eta - 1);
+                } else {
+                    bus.eta = Math.floor(Math.random() * 15) + 3; // Reset to new ETA
+                }
+            });
+            
+            // Update the demo display
+            updateDemoDisplay();
+        }, 10000);
+
+        function updateDemoDisplay() {
+            const busList = document.querySelector('.bus-list');
+            if (busList) {
+                busList.innerHTML = demoData.buses.map(bus => `
+                    <div class="bus-item" onclick="showBusDetails('${bus.id}')">
+                        <span class="bus-icon-demo">🚌</span>
+                        <div class="bus-details">
+                            <div class="bus-route">${bus.route}</div>
+                            <div class="bus-destination">→ ${bus.destination}</div>
+                            <div class="bus-eta">ETA: ${bus.eta} minutes</div>
+                        </div>
+                        <div class="bus-status status-${bus.status}">
+                            ${bus.status === 'ontime' ? 'On Time' : 'Delayed 5m'}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Simulate real-time updates for hero section
+        setInterval(() => {
+            const heroETA = document.querySelector('.route-info p');
+            if (heroETA && heroETA.textContent.includes('Arriving in')) {
+                const currentMinutes = parseInt(heroETA.textContent.match(/\d+/)[0]);
+                const newMinutes = currentMinutes > 1 ? currentMinutes - 1 : Math.floor(Math.random() * 5) + 3;
+                heroETA.innerHTML = `<span class="status-indicator status-online"></span>Arriving in ${newMinutes} mins`;
+            }
+        }, 15000);
+
+        // API Integration simulation
+        const API_BASE_URL = 'https://api.bustrackerpro.com';
+        
+        async function fetchLiveBuses() {
+            try {
+                // Simulate API call
+                console.log('Fetching live buses from:', API_BASE_URL + '/api/v1/buses/live');
+                return demoData.buses;
+            } catch (error) {
+                console.error('API Error:', error);
+                return [];
+            }
+        }
+
+        async function authenticateDriver(credentials) {
+            try {
+                // Simulate driver authentication API call
+                console.log('Authenticating driver via:', API_BASE_URL + '/api/v1/auth/driver/verify');
+                return { success: true, token: 'mock_jwt_token', user: credentials };
+            } catch (error) {
+                console.error('Auth Error:', error);
+                return { success: false, error: 'Authentication failed' };
+            }
+        }
+
+        // Mobile app deep linking
+        function openInMobileApp(action, data) {
+            const deepLink = `bustrackerpro://${action}?${new URLSearchParams(data).toString()}`;
+            
+            // Try to open deep link
+            window.location.href = deepLink;
+            
+            // Fallback to app store after 2 seconds
+            setTimeout(() => {
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+                const storeUrl = isIOS 
+                    ? 'https://apps.apple.com/app/bustracker-pro'
+                    : 'https://play.google.com/store/apps/details?id=com.bustracker.pro';
+                window.open(storeUrl, '_blank');
+            }, 2000);
+        }
+
+        // Enhanced bus details with mobile app integration
+        function showBusDetails(routeId) {
+            const bus = demoData.buses.find(b => b.id === routeId);
+            if (bus) {
+                const message = `🚌 ${bus.route} - Live Tracking\n\n📍 Destination: ${bus.destination}\n⏰ ETA: ${bus.eta} minutes\n👨‍✈️ Driver: ${bus.driver}\n📊 Status: ${bus.status === 'ontime' ? 'On Time ✅' : 'Delayed ⚠️'}\n\n🔗 Open in mobile app for:\n• Real-time map tracking\n• Driver photo & verification\n• Push notifications\n• Offline access\n\nWould you like to open this in the mobile app?`;
+                
+                if (confirm(message)) {
+                    openInMobileApp('track-bus', { routeId: bus.id, busId: bus.id });
+                }
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 'k':
+                        e.preventDefault();
+                        const searchInput = document.querySelector('.searchInput') || 
+                                          document.querySelector('input[placeholder*="Search"]');
+                        if (searchInput) searchInput.focus();
+                        break;
+                    case 'd':
+                        e.preventDefault();
+                        showDownloadPage(navigator.userAgent.includes('iPhone') ? 'ios' : 'android');
+                        break;
+                }
+            }
+            
+            // Escape key to close modals
+            if (e.key === 'Escape') {
+                closeDownloadPage();
+                closeDriverPortal();
+                closeWebDemo();
+            }
+        });
+
+        // Progressive Web App features
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('SW registered:', registration);
+                        // Show PWA install prompt
+                        showPWAInstallPrompt();
+                    })
+                    .catch(error => {
+                        console.log('SW registration failed:', error);
+                    });
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showPWAInstallBanner();
+        });
+
+        function showPWAInstallBanner() {
+            const banner = document.createElement('div');
+            banner.innerHTML = `
+                <div style="position: fixed; bottom: 20px; left: 20px; right: 20px; background: #4338ca; color: white; padding: 1rem; border-radius: 10px; z-index: 1001; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                    <div>
+                        <strong>Install BusTracker Pro</strong><br>
+                        <small>Add to home screen for quick access</small>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="installPWA()" style="background: white; color: #4338ca; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer;">Install</button>
+                        <button onclick="this.parentElement.parentElement.parentElement.remove()" style="background: none; color: white; border: 1px solid white; padding: 8px 16px; border-radius: 6px; cursor: pointer;">Dismiss</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(banner);
+        }
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the PWA install prompt');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        function showPWAInstallPrompt() {
+            // Show subtle notification about PWA capabilities
+            if (!window.matchMedia('(display-mode: standalone)').matches) {
+                console.log('PWA capabilities available');
+            }
+        }
+
+        // Real-time data simulation
+        class BusTrackingSystem {
+            constructor() {
+                this.buses = demoData.buses;
+                this.isTracking = false;
+                this.updateInterval = null;
+            }
+
+            startTracking() {
+                if (this.isTracking) return;
+                
+                this.isTracking = true;
+                this.updateInterval = setInterval(() => {
+                    this.updateBusPositions();
+                    this.updateETAs();
+                    this.checkForAlerts();
+                }, 5000);
+                
+                console.log('Bus tracking system started');
+            }
+
+            stopTracking() {
+                this.isTracking = false;
+                if (this.updateInterval) {
+                    clearInterval(this.updateInterval);
+                }
+                console.log('Bus tracking system stopped');
+            }
+
+            updateBusPositions() {
+                this.buses.forEach(bus => {
+                    // Simulate GPS position updates
+                    bus.lat = (bus.lat || 26.9124) + (Math.random() - 0.5) * 0.001;
+                    bus.lng = (bus.lng || 75.7873) + (Math.random() - 0.5) * 0.001;
+                });
+            }
+
+            updateETAs() {
+                this.buses.forEach(bus => {
+                    // Simulate traffic-based ETA changes
+                    const variation = Math.floor(Math.random() * 3) - 1; // -1, 0, or 1
+                    bus.eta = Math.max(1, bus.eta + variation);
+                    
+                    // Randomly change status
+                    if (Math.random() < 0.1) {
+                        bus.status = bus.status === 'ontime' ? 'delayed' : 'ontime';
+                    }
+                });
+                
+                updateDemoDisplay();
+            }
+
+            checkForAlerts() {
+                // Simulate service alerts
+                if (Math.random() < 0.05) { // 5% chance
+                    this.showServiceAlert();
+                }
+            }
+
+            showServiceAlert() {
+                const alerts = [
+                    "🚧 Route 45A experiencing minor delays due to construction on MG Road",
+                    "⛈️ Weather alert: Heavy rain may affect all routes for next 30 minutes",
+                    "🚌 Extra buses added to Route 23B due to high demand",
+                    "📱 New feature: Now track buses up to 30 minutes in advance!"
+                ];
+                
+                const alert = alerts[Math.floor(Math.random() * alerts.length)];
+                this.createToastNotification(alert);
+            }
+
+            createToastNotification(message) {
+                const toast = document.createElement('div');
+                toast.style.cssText = `
+                    position: fixed;
+                    top: 100px;
+                    right: 20px;
+                    background: #1f2937;
+                    color: white;
+                    padding: 1rem 1.5rem;
+                    border-radius: 10px;
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                    z-index: 1002;
+                    max-width: 350px;
+                    animation: slideInRight 0.3s ease;
+                `;
+                toast.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="flex: 1; font-size: 0.9rem;">${message}</div>
+                        <button onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.2rem;">×</button>
+                    </div>
+                `;
+                
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 5000);
+            }
+        }
+
+        // Initialize tracking system
+        const trackingSystem = new BusTrackingSystem();
+
+        // Initialize demo display and start tracking when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDemoDisplay();
+            trackingSystem.startTracking();
+            
+            // Add CSS animations for toast notifications
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideInRight {
+                    from {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+
+        // Enhanced error handling and user feedback
+        function handleError(error, context) {
+            console.error(`Error in ${context}:`, error);
+            
+            const errorToast = document.createElement('div');
+            errorToast.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: #dc2626;
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 10px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                z-index: 1002;
+                max-width: 350px;
+                animation: slideInRight 0.3s ease;
+            `;
+            errorToast.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="flex: 1; font-size: 0.9rem;">❌ Something went wrong. Please try again.</div>
+                    <button onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.2rem;">×</button>
+                </div>
+            `;
+            
+            document.body.appendChild(errorToast);
+            setTimeout(() => errorToast.remove(), 4000);
+        }
+
+        // Analytics tracking for demo interactions
+        function trackInteraction(action, data) {
+            console.log('User interaction:', action, data);
+            // In a real app, this would send data to analytics service
+        }
+
+        // Enhanced demo interactions with analytics
+        function showBusDetails(routeId) {
+            trackInteraction('bus_details_viewed', { routeId });
+            
+            const bus = demoData.buses.find(b => b.id === routeId);
+            if (bus) {
+                const message = `🚌 ${bus.route} - Live Tracking\n\n📍 Destination: ${bus.destination}\n⏰ ETA: ${bus.eta} minutes\n👨‍✈️ Driver: ${bus.driver}\n📊 Status: ${bus.status === 'ontime' ? 'On Time ✅' : 'Delayed ⚠️'}\n\n🔗 Open in mobile app for:\n• Real-time map tracking\n• Driver photo & verification\n• Push notifications\n• Offline access\n\nWould you like to open this in the mobile app?`;
+                
+                if (confirm(message)) {
+                    trackInteraction('mobile_app_redirect', { routeId });
+                    openInMobileApp('track-bus', { routeId: bus.id, busId: bus.id });
+                }
+            }
+        }
+
+        // Contact and support functions
+        function openSupport() {
+            window.open('mailto:support@bustrackerpro.com?subject=Support Request&body=Hi BusTracker Pro team,\n\nI need help with:\n\n(Please describe your issue here)\n\nDevice: ' + navigator.userAgent + '\nPage: ' + window.location.href, '_blank');
+        }
+
+        // Accessibility improvements
+        document.addEventListener('DOMContentLoaded', () => {
+            // Add skip link for screen readers
+            const skipLink = document.createElement('a');
+            skipLink.href = '#main-content';
+            skipLink.textContent = 'Skip to main content';
+            skipLink.style.cssText = `
+                position: absolute;
+                top: -40px;
+                left: 6px;
+                background: #4338ca;
+                color: white;
+                padding: 8px;
+                border-radius: 4px;
+                text-decoration: none;
+                z-index: 1000;
+                transition: top 0.3s ease;
+            `;
+            skipLink.addEventListener('focus', () => {
+                skipLink.style.top = '6px';
+            });
+            skipLink.addEventListener('blur', () => {
+                skipLink.style.top = '-40px';
+            });
+            document.body.insertBefore(skipLink, document.body.firstChild);
+
+            // Add main content landmark
+            const heroSection = document.querySelector('.hero');
+            heroSection.id = 'main-content';
+            heroSection.setAttribute('role', 'main');
+        });
+
+        // Performance monitoring
+        function monitorPerformance() {
+            if ('performance' in window) {
+                window.addEventListener('load', () => {
+                    setTimeout(() => {
+                        const perfData = performance.getEntriesByType('navigation')[0];
+                        console.log('Page load performance:', {
+                            loadTime: perfData.loadEventEnd - perfData.loadEventStart,
+                            domContentLoaded: perfData.domContentLoadedEventEnd - perfData.domContentLoadedEventStart,
+                            totalTime: perfData.loadEventEnd - perfData.fetchStart
+                        });
+                    }, 0);
+                });
+            }
+        }
+
+        monitorPerformance();
+
+        // Initialize all components when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            // Add loading animation completion
+            document.body.classList.add('loaded');
+            
+            // Initialize demo displays
+            updateDemoDisplay();
+            
+            // Start background services
+            trackingSystem.startTracking();
+            
+            // Show welcome message for first-time visitors
+            if (!sessionStorage.getItem('visited')) {
+                setTimeout(() => {
+                    trackingSystem.createToastNotification('👋 Welcome to BusTracker Pro! Click any bus in the demo to see live details.');
+                    sessionStorage.setItem('visited', 'true');
+                }, 2000);
+            }
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            trackingSystem.stopTracking();
+        });
+    </script>
+</body>
+</html>

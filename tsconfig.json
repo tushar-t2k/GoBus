@@ -1,0 +1,11 @@
+// filepath: c:\Users\HP\OneDrive\Desktop\GoBus\tsconfig.json
+{
+  "compilerOptions": {
+    // ...existing code...
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    }
+  }
+  // ...existing code...
+}
